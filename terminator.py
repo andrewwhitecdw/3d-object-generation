@@ -154,26 +154,31 @@ class TrellisTerminator:
             return False
 
     def terminate_process(self, pid):
-        """Terminate process with SIGTERM, fallback to SIGKILL if needed."""
+        """Terminate process gracefully, falling back to a force kill if needed."""
         try:
+            proc = psutil.Process(pid)
+
             # Try graceful termination first
-            os.kill(pid, signal.SIGTERM)
-            logger.info(f"Sent SIGTERM to process {pid}")
-            
+            proc.terminate()
+            logger.info(f"Sent terminate request to process {pid}")
+
             # Wait for process to terminate
             for _ in range(5):
                 if not psutil.pid_exists(pid):
                     logger.info(f"Process {pid} terminated successfully")
                     return True
                 time.sleep(1)
-            
+
             # If still running, force kill
             if psutil.pid_exists(pid):
-                logger.warning(f"Process {pid} did not terminate gracefully, sending SIGKILL")
-                os.kill(pid, signal.SIGKILL)
+                logger.warning(f"Process {pid} did not terminate gracefully, force killing")
+                psutil.Process(pid).kill()
                 time.sleep(1)
                 return not psutil.pid_exists(pid)
-            
+
+            return True
+        except psutil.NoSuchProcess:
+            logger.info(f"Process {pid} no longer exists")
             return True
         except Exception as e:
             logger.error(f"Error terminating process {pid}: {e}")
