@@ -41,6 +41,12 @@ logger = logging.getLogger(__name__)
 import config
 
 
+def _clear_cuda_cache():
+    """Clear the CUDA cache only when CUDA is actually available."""
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
 def download_sana_model():
     """Download the Sana Sprint image generation model."""
     logger.info("Downloading Sana Sprint model...")
@@ -51,7 +57,7 @@ def download_sana_model():
         )
         del sana_model
         gc.collect()
-        torch.cuda.empty_cache()
+        _clear_cuda_cache()
         logger.info("✓ Sana Sprint model downloaded successfully!")
         return True
     except Exception as e:
@@ -66,7 +72,7 @@ def download_guardrail_model():
         guardrail_pipe = pipeline("text-classification", model="ezb/NSFW-Prompt-Detector")
         del guardrail_pipe
         gc.collect()
-        torch.cuda.empty_cache()
+        _clear_cuda_cache()
         logger.info("✓ NSFW Prompt Detector model downloaded successfully!")
         return True
     except Exception as e:
@@ -96,7 +102,7 @@ def download_native_llm_model():
         )
         del model
         gc.collect()
-        torch.cuda.empty_cache()
+        _clear_cuda_cache()
         
         logger.info(f"✓ Native LLM model downloaded successfully!")
         return True
@@ -128,7 +134,7 @@ def download_native_trellis_model():
         pipeline_trellis = TrellisImageTo3DPipeline.from_pretrained(config.NATIVE_TRELLIS_MODEL)
         del pipeline_trellis
         gc.collect()
-        torch.cuda.empty_cache()
+        _clear_cuda_cache()
         
         logger.info("✓ Native TRELLIS model downloaded successfully!")
         return True
