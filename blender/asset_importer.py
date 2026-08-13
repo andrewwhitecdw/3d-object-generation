@@ -56,6 +56,18 @@ import os
 from bpy.types import Operator, Panel
 from bpy.props import StringProperty, BoolProperty, FloatProperty
 
+
+def _import_obj(file_path):
+    '''Import an OBJ using the operator available for the running Blender version.
+
+    Blender 4.2+ replaced the legacy import_scene.obj operator with
+    wm.obj_import. Both operators accept a filepath argument.
+    '''
+    if bpy.app.version >= (4, 2, 0):
+        bpy.ops.wm.obj_import(filepath=file_path)
+    else:
+        bpy.ops.import_scene.obj(filepath=file_path)
+
 # Add-on metadata
 bl_info = {
     "name": "Asset Importer",
@@ -123,7 +135,7 @@ class ASSETIMPORTER_OT_import_assets(Operator):
                     if file_ext == '.fbx':
                         bpy.ops.import_scene.fbx(filepath=file_path)
                     elif file_ext == '.obj':
-                        bpy.ops.import_scene.obj(filepath=file_path)
+                        _import_obj(file_path)
                     elif file_ext in ('.glb', '.gltf'):
                         bpy.ops.import_scene.gltf(filepath=file_path)
 
